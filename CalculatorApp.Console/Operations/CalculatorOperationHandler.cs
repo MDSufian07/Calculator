@@ -1,10 +1,11 @@
 using CalculatorApp.Console.Abstractions;
+using CalculatorApp.Console.Models;
 
 namespace CalculatorApp.Console.Operations;
 
 /// <summary>
 /// Handles calculator operations with dependency injection.
-/// Follows Single Responsibility Principle - only handles calculator logic.
+/// Uses object-oriented parameter and result objects.
 /// </summary>
 public class CalculatorOperationHandler : ICalculatorOperationHandler
 {
@@ -32,16 +33,21 @@ public class CalculatorOperationHandler : ICalculatorOperationHandler
 
         try
         {
-            double result = op switch
+            // Create parameter object
+            var parameters = new OperationParameters(a, b);
+
+            // Call calculator with object parameter
+            IOperationResult result = op switch
             {
-                '+' => _calculator.Add(a, b),
-                '-' => _calculator.Subtract(a, b),
-                '*' => _calculator.Multiply(a, b),
-                '/' => _calculator.Divide(a, b),
-                _ => throw new InvalidOperationException($"Invalid operator: {op}")
+                '+' => _calculator.Add(parameters),
+                '-' => _calculator.Subtract(parameters),
+                '*' => _calculator.Multiply(parameters),
+                '/' => _calculator.Divide(parameters),
+                _ => OperationResult.Failure($"Invalid operator: {op}")
             };
 
-            _output.WriteLine($"Result: {result}");
+            // Display result object
+            _output.WriteLine(result.ToDisplayString());
         }
         catch (Exception ex)
         {

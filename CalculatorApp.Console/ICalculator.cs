@@ -1,29 +1,30 @@
 namespace CalculatorApp.Console;
 
+using CalculatorApp.Console.Models;
+
 /// <summary>
-/// Defines the contract for basic arithmetic operations.
-/// Following Interface Segregation Principle - focused interface.
+/// Defines the contract for calculator operations.
+/// Updated to use object-oriented parameter and result objects.
 /// </summary>
 public interface ICalculator
 {
     /// <summary>
     /// Adds two numbers.
     /// </summary>
-    double Add(double a, double b);
+    IOperationResult Add(OperationParameters parameters);
 
     /// <summary>
     /// Subtracts the second number from the first.
     /// </summary>
-    double Subtract(double a, double b);
+    IOperationResult Subtract(OperationParameters parameters);
 
     /// <summary>
     /// Multiplies two numbers.
     /// </summary>
-    double Multiply(double a, double b);
+    IOperationResult Multiply(OperationParameters parameters);
 
     /// <summary>
     /// Divides the first number by the second.
     /// </summary>
-    /// <exception cref="DivideByZeroException">Thrown when attempting to divide by zero.</exception>
-    double Divide(double a, double b);
+    IOperationResult Divide(OperationParameters parameters);
 }
