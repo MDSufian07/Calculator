@@ -4,6 +4,10 @@ using CalculatorApp.Console;
 
 namespace CalculatorApp.Tests;
 
+/// <summary>
+/// Unit tests for the Calculator class.
+/// Tests all basic arithmetic operations and error handling.
+/// </summary>
 [TestFixture]
 public class CalculatorTests
 {
@@ -15,6 +19,8 @@ public class CalculatorTests
         _calculator = new Calculator();
     }
 
+    #region Addition Tests
+
     [TestCase(10, 5, 15)]
     [TestCase(-10, 5, -5)]
     [TestCase(0, 0, 0)]
@@ -23,6 +29,10 @@ public class CalculatorTests
     {
         Assert.That(_calculator.Add(a, b), Is.EqualTo(expected));
     }
+
+    #endregion
+
+    #region Subtraction Tests
 
     [TestCase(10, 5, 5)]
     [TestCase(5, 10, -5)]
@@ -33,6 +43,10 @@ public class CalculatorTests
         Assert.That(_calculator.Subtract(a, b), Is.EqualTo(expected));
     }
 
+    #endregion
+
+    #region Multiplication Tests
+
     [TestCase(10, 5, 50)]
     [TestCase(-2, 5, -10)]
     [TestCase(0, 100, 0)]
@@ -41,6 +55,10 @@ public class CalculatorTests
     {
         Assert.That(_calculator.Multiply(a, b), Is.EqualTo(expected));
     }
+
+    #endregion
+
+    #region Division Tests
 
     [TestCase(10, 5, 2)]
     [TestCase(9, 3, 3)]
@@ -65,4 +83,6 @@ public class CalculatorTests
         var result = _calculator.Divide(0, 5);
         Assert.That(result, Is.EqualTo(0));
     }
+
+    #endregion
 }

@@ -1,10 +1,13 @@
 namespace CalculatorApp.Console.Vectors;
 
-public interface IVector2
+/// <summary>
+/// Extended interface for 2D vector operations.
+/// Inherits from IVector to apply DRY principle.
+/// </summary>
+public interface IVector2 : IVector
 {
     double X { get; }
     double Y { get; }
 
-    double Magnitude();
     double Dot(IVector2 other);
 }
