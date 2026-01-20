@@ -3,29 +3,36 @@ namespace CalculatorApp.Console;
 using CalculatorApp.Console.Models;
 
 /// <summary>
-/// Calculator implementation using Object-Oriented design.
-/// Takes parameters as objects and returns result objects.
-/// Implements Single Responsibility Principle.
+/// Generic Calculator implementation using generics.
+/// Uses Func<T1, T2, TResult> to support any binary operation.
 /// </summary>
 public class Calculator : ICalculator
 {
     /// <summary>
-    /// Adds two numbers.
+    /// Generic operation executor for any binary operation.
     /// </summary>
-    public IOperationResult Add(OperationParameters parameters)
+    private IOperationResult ExecuteOperation(OperationParameters parameters, Func<double, double, double> operation, string operationName)
     {
         try
         {
             if (parameters == null)
                 return OperationResult.Failure("Parameters cannot be null");
 
-            double result = parameters.FirstValue + parameters.SecondValue;
+            double result = operation(parameters.FirstValue, parameters.SecondValue);
             return OperationResult.Success(result);
         }
         catch (Exception ex)
         {
-            return OperationResult.Failure($"Addition failed: {ex.Message}");
+            return OperationResult.Failure($"{operationName} failed: {ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// Adds two numbers.
+    /// </summary>
+    public IOperationResult Add(OperationParameters parameters)
+    {
+        return ExecuteOperation(parameters, (a, b) => a + b, "Addition");
     }
 
     /// <summary>
@@ -33,18 +40,7 @@ public class Calculator : ICalculator
     /// </summary>
     public IOperationResult Subtract(OperationParameters parameters)
     {
-        try
-        {
-            if (parameters == null)
-                return OperationResult.Failure("Parameters cannot be null");
-
-            double result = parameters.FirstValue - parameters.SecondValue;
-            return OperationResult.Success(result);
-        }
-        catch (Exception ex)
-        {
-            return OperationResult.Failure($"Subtraction failed: {ex.Message}");
-        }
+        return ExecuteOperation(parameters, (a, b) => a - b, "Subtraction");
     }
 
     /// <summary>
@@ -52,18 +48,7 @@ public class Calculator : ICalculator
     /// </summary>
     public IOperationResult Multiply(OperationParameters parameters)
     {
-        try
-        {
-            if (parameters == null)
-                return OperationResult.Failure("Parameters cannot be null");
-
-            double result = parameters.FirstValue * parameters.SecondValue;
-            return OperationResult.Success(result);
-        }
-        catch (Exception ex)
-        {
-            return OperationResult.Failure($"Multiplication failed: {ex.Message}");
-        }
+        return ExecuteOperation(parameters, (a, b) => a * b, "Multiplication");
     }
 
     /// <summary>
@@ -79,8 +64,7 @@ public class Calculator : ICalculator
             if (parameters.SecondValue == 0)
                 return OperationResult.Failure("Division by zero is not allowed");
 
-            double result = parameters.FirstValue / parameters.SecondValue;
-            return OperationResult.Success(result);
+            return ExecuteOperation(parameters, (a, b) => a / b, "Division");
         }
         catch (Exception ex)
         {

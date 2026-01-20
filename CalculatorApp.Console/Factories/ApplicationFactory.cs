@@ -5,8 +5,8 @@ using CalculatorApp.Console.Operations;
 namespace CalculatorApp.Console.Factories;
 
 /// <summary>
-/// Application factory for dependency injection and composition.
-/// Follows Factory Pattern and centralizes object creation.
+/// Generic application factory for dependency injection.
+/// Uses generics to create handlers for any operation type.
 /// </summary>
 public class ApplicationFactory
 {
@@ -19,6 +19,21 @@ public class ApplicationFactory
         _consoleInput = new ConsoleService();
         _consoleOutput = new ConsoleService();
         _calculator = new Calculator();
+    }
+
+    /// <summary>
+    /// Generic method to create any type of handler.
+    /// </summary>
+    public T CreateHandler<T>(params object[] args) where T : notnull
+    {
+        try
+        {
+            return (T)Activator.CreateInstance(typeof(T), args)!;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException($"Failed to create handler of type {typeof(T).Name}", ex);
+        }
     }
 
     /// <summary>
@@ -59,5 +74,13 @@ public class ApplicationFactory
     public IConsoleInput GetConsoleInput()
     {
         return _consoleInput;
+    }
+
+    /// <summary>
+    /// Gets the calculator service.
+    /// </summary>
+    public ICalculator GetCalculator()
+    {
+        return _calculator;
     }
 }

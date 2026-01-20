@@ -1,32 +1,29 @@
 namespace CalculatorApp.Console.Models;
 
 /// <summary>
-/// Encapsulates operation parameters (two operands).
-/// Implements OOP principle: Encapsulation.
+/// Generic operation parameters supporting any numeric type.
 /// </summary>
-public class OperationParameters
+public class OperationParameters<T> where T : struct, IComparable, IFormattable, IConvertible
 {
-    /// <summary>
-    /// Gets the first operand value.
-    /// </summary>
-    public double FirstValue { get; }
+    public T FirstValue { get; }
+    public T SecondValue { get; }
 
-    /// <summary>
-    /// Gets the second operand value.
-    /// </summary>
-    public double SecondValue { get; }
-
-    /// <summary>
-    /// Creates a new instance with validation.
-    /// </summary>
-    public OperationParameters(double firstValue, double secondValue)
+    public OperationParameters(T firstValue, T secondValue)
     {
         FirstValue = firstValue;
         SecondValue = secondValue;
     }
 
-    /// <summary>
-    /// Gets a string representation of the parameters.
-    /// </summary>
     public override string ToString() => $"({FirstValue}, {SecondValue})";
+}
+
+/// <summary>
+/// Non-generic version for backward compatibility.
+/// </summary>
+public class OperationParameters : OperationParameters<double>
+{
+    public OperationParameters(double firstValue, double secondValue) 
+        : base(firstValue, secondValue)
+    {
+    }
 }
