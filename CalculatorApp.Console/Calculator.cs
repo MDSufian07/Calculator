@@ -2,73 +2,56 @@ namespace CalculatorApp.Console;
 
 using CalculatorApp.Console.Models;
 
-/// <summary>
-/// Generic Calculator implementation using generics.
-/// Uses Func<T1, T2, TResult> to support any binary operation.
-/// </summary>
-public class Calculator : ICalculator
+public class Calculator<T> : ICalculator<T> where T : struct, IComparable, IFormattable, IConvertible
 {
-    /// <summary>
-    /// Generic operation executor for any binary operation.
-    /// </summary>
-    private IOperationResult ExecuteOperation(OperationParameters parameters, Func<double, double, double> operation, string operationName)
+    private IOperationResult<T> ExecuteOperation(OperationParameters<T> parameters, Func<T, T, T> operation, string operationName)
     {
         try
         {
             if (parameters == null)
-                return OperationResult.Failure("Parameters cannot be null");
+                return OperationResult<T>.Failure("Parameters cannot be null");
 
-            double result = operation(parameters.FirstValue, parameters.SecondValue);
-            return OperationResult.Success(result);
+            T result = operation(parameters.FirstValue, parameters.SecondValue);
+            return OperationResult<T>.Success(result);
         }
         catch (Exception ex)
         {
-            return OperationResult.Failure($"{operationName} failed: {ex.Message}");
+            return OperationResult<T>.Failure($"{operationName} failed: {ex.Message}");
         }
     }
 
-    /// <summary>
-    /// Adds two numbers.
-    /// </summary>
-    public IOperationResult Add(OperationParameters parameters)
+    public IOperationResult<T> Add(OperationParameters<T> parameters)
     {
-        return ExecuteOperation(parameters, (a, b) => a + b, "Addition");
+        return ExecuteOperation(parameters, (a, b) => (dynamic)a + (dynamic)b, "Addition");
     }
 
-    /// <summary>
-    /// Subtracts the second number from the first.
-    /// </summary>
-    public IOperationResult Subtract(OperationParameters parameters)
+    public IOperationResult<T> Subtract(OperationParameters<T> parameters)
     {
-        return ExecuteOperation(parameters, (a, b) => a - b, "Subtraction");
+        return ExecuteOperation(parameters, (a, b) => (dynamic)a - (dynamic)b, "Subtraction");
     }
 
-    /// <summary>
-    /// Multiplies two numbers.
-    /// </summary>
-    public IOperationResult Multiply(OperationParameters parameters)
+    public IOperationResult<T> Multiply(OperationParameters<T> parameters)
     {
-        return ExecuteOperation(parameters, (a, b) => a * b, "Multiplication");
+        return ExecuteOperation(parameters, (a, b) => (dynamic)a * (dynamic)b, "Multiplication");
     }
 
-    /// <summary>
-    /// Divides the first number by the second.
-    /// </summary>
-    public IOperationResult Divide(OperationParameters parameters)
+    public IOperationResult<T> Divide(OperationParameters<T> parameters)
     {
         try
         {
             if (parameters == null)
-                return OperationResult.Failure("Parameters cannot be null");
+                return OperationResult<T>.Failure("Parameters cannot be null");
 
-            if (parameters.SecondValue == 0)
-                return OperationResult.Failure("Division by zero is not allowed");
+            if (((dynamic)parameters.SecondValue) == 0)
+                return OperationResult<T>.Failure("Division by zero is not allowed");
 
-            return ExecuteOperation(parameters, (a, b) => a / b, "Division");
+            return ExecuteOperation(parameters, (a, b) => (dynamic)a / (dynamic)b, "Division");
         }
         catch (Exception ex)
         {
-            return OperationResult.Failure($"Division failed: {ex.Message}");
+            return OperationResult<T>.Failure($"Division failed: {ex.Message}");
         }
     }
 }
+
+public class Calculator : Calculator<double>, ICalculator { }

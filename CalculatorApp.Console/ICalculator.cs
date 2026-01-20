@@ -2,29 +2,12 @@ namespace CalculatorApp.Console;
 
 using CalculatorApp.Console.Models;
 
-/// <summary>
-/// Defines the contract for calculator operations.
-/// Updated to use object-oriented parameter and result objects.
-/// </summary>
-public interface ICalculator
+public interface ICalculator<T> where T : struct, IComparable, IFormattable, IConvertible
 {
-    /// <summary>
-    /// Adds two numbers.
-    /// </summary>
-    IOperationResult Add(OperationParameters parameters);
-
-    /// <summary>
-    /// Subtracts the second number from the first.
-    /// </summary>
-    IOperationResult Subtract(OperationParameters parameters);
-
-    /// <summary>
-    /// Multiplies two numbers.
-    /// </summary>
-    IOperationResult Multiply(OperationParameters parameters);
-
-    /// <summary>
-    /// Divides the first number by the second.
-    /// </summary>
-    IOperationResult Divide(OperationParameters parameters);
+    IOperationResult<T> Add(OperationParameters<T> parameters);
+    IOperationResult<T> Subtract(OperationParameters<T> parameters);
+    IOperationResult<T> Multiply(OperationParameters<T> parameters);
+    IOperationResult<T> Divide(OperationParameters<T> parameters);
 }
+
+public interface ICalculator : ICalculator<double> { }

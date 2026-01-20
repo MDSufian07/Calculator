@@ -9,7 +9,7 @@ using CalculatorApp.Console.Models;
 /// </summary>
 public class Vector3D : IVector3
 {
-    private static readonly ICalculator _calculator = new Calculator();
+    private static readonly ICalculator<double> _calculator = new Calculator<double>();
 
     public double X { get; }
     public double Y { get; }
@@ -108,14 +108,14 @@ public class Vector3D : IVector3
         if (a == null || b == null)
             throw new ArgumentNullException(a == null ? nameof(a) : nameof(b));
 
-        OperationParameters parametersX = new OperationParameters(a.X, b.X);
-        IOperationResult resultX = _calculator.Add(parametersX);
+        OperationParameters<double> parametersX = new OperationParameters<double>(a.X, b.X);
+        IOperationResult<double> resultX = _calculator.Add(parametersX);
         
-        OperationParameters parametersY = new OperationParameters(a.Y, b.Y);
-        IOperationResult resultY = _calculator.Add(parametersY);
+        OperationParameters<double> parametersY = new OperationParameters<double>(a.Y, b.Y);
+        IOperationResult<double> resultY = _calculator.Add(parametersY);
         
-        OperationParameters parametersZ = new OperationParameters(a.Z, b.Z);
-        IOperationResult resultZ = _calculator.Add(parametersZ);
+        OperationParameters<double> parametersZ = new OperationParameters<double>(a.Z, b.Z);
+        IOperationResult<double> resultZ = _calculator.Add(parametersZ);
 
         if (!resultX.IsSuccess || !resultY.IsSuccess || !resultZ.IsSuccess)
             throw new InvalidOperationException("Addition operation failed");
@@ -138,14 +138,14 @@ public class Vector3D : IVector3
         if (a == null || b == null)
             throw new ArgumentNullException(a == null ? nameof(a) : nameof(b));
 
-        OperationParameters parametersX = new OperationParameters(a.X, b.X);
-        IOperationResult resultX = _calculator.Subtract(parametersX);
+        OperationParameters<double> parametersX = new OperationParameters<double>(a.X, b.X);
+        IOperationResult<double> resultX = _calculator.Subtract(parametersX);
         
-        OperationParameters parametersY = new OperationParameters(a.Y, b.Y);
-        IOperationResult resultY = _calculator.Subtract(parametersY);
+        OperationParameters<double> parametersY = new OperationParameters<double>(a.Y, b.Y);
+        IOperationResult<double> resultY = _calculator.Subtract(parametersY);
         
-        OperationParameters parametersZ = new OperationParameters(a.Z, b.Z);
-        IOperationResult resultZ = _calculator.Subtract(parametersZ);
+        OperationParameters<double> parametersZ = new OperationParameters<double>(a.Z, b.Z);
+        IOperationResult<double> resultZ = _calculator.Subtract(parametersZ);
 
         if (!resultX.IsSuccess || !resultY.IsSuccess || !resultZ.IsSuccess)
             throw new InvalidOperationException("Subtraction operation failed");
@@ -168,14 +168,14 @@ public class Vector3D : IVector3
         if (v == null)
             throw new ArgumentNullException(nameof(v));
 
-        OperationParameters parametersX = new OperationParameters(v.X, scalar);
-        IOperationResult resultX = _calculator.Multiply(parametersX);
+        OperationParameters<double> parametersX = new OperationParameters<double>(v.X, scalar);
+        IOperationResult<double> resultX = _calculator.Multiply(parametersX);
         
-        OperationParameters parametersY = new OperationParameters(v.Y, scalar);
-        IOperationResult resultY = _calculator.Multiply(parametersY);
+        OperationParameters<double> parametersY = new OperationParameters<double>(v.Y, scalar);
+        IOperationResult<double> resultY = _calculator.Multiply(parametersY);
         
-        OperationParameters parametersZ = new OperationParameters(v.Z, scalar);
-        IOperationResult resultZ = _calculator.Multiply(parametersZ);
+        OperationParameters<double> parametersZ = new OperationParameters<double>(v.Z, scalar);
+        IOperationResult<double> resultZ = _calculator.Multiply(parametersZ);
 
         if (!resultX.IsSuccess || !resultY.IsSuccess || !resultZ.IsSuccess)
             throw new InvalidOperationException("Multiplication operation failed");

@@ -3,24 +3,21 @@ using CalculatorApp.Console.Models;
 
 namespace CalculatorApp.Console.Operations;
 
-/// <summary>
-/// Uses a dictionary of operations to support any binary operation dynamically.
-/// </summary>
-public class CalculatorOperationHandler : ICalculatorOperationHandler
+public class CalculatorOperationHandler<T> : ICalculatorOperationHandler 
+    where T : struct, IComparable, IFormattable, IConvertible
 {
-    private readonly ICalculator _calculator;
+    private readonly ICalculator<T> _calculator;
     private readonly IConsoleInput _input;
     private readonly IConsoleOutput _output;
-    private readonly Dictionary<char, Func<OperationParameters, IOperationResult>> _operations;
+    private readonly Dictionary<char, Func<OperationParameters<T>, IOperationResult<T>>> _operations;
 
-    public CalculatorOperationHandler(ICalculator calculator, IConsoleInput input, IConsoleOutput output)
+    public CalculatorOperationHandler(ICalculator<T> calculator, IConsoleInput input, IConsoleOutput output)
     {
         _calculator = calculator ?? throw new ArgumentNullException(nameof(calculator));
         _input = input ?? throw new ArgumentNullException(nameof(input));
         _output = output ?? throw new ArgumentNullException(nameof(output));
 
-        // Initialize operation dictionary - can be extended without modifying this class
-        _operations = new Dictionary<char, Func<OperationParameters, IOperationResult>>
+        _operations = new Dictionary<char, Func<OperationParameters<T>, IOperationResult<T>>>
         {
             { '+', _calculator.Add },
             { '-', _calculator.Subtract },
@@ -29,14 +26,10 @@ public class CalculatorOperationHandler : ICalculatorOperationHandler
         };
     }
 
-    /// <summary>
-    /// Adds a custom operation to the handler.
-    /// </summary>
-    public void AddOperation(char symbol, Func<OperationParameters, IOperationResult> operation)
+    public void AddOperation(char symbol, Func<OperationParameters<T>, IOperationResult<T>> operation)
     {
         if (operation == null)
             throw new ArgumentNullException(nameof(operation));
-
         _operations[symbol] = operation;
     }
 
@@ -44,8 +37,11 @@ public class CalculatorOperationHandler : ICalculatorOperationHandler
     {
         _output.WriteLine("\n--- Calculator ---");
 
-        double a = _input.ReadNumber("Enter first number: ");
-        double b = _input.ReadNumber("Enter second number: ");
+        double aDouble = _input.ReadNumber("Enter first number: ");
+        double bDouble = _input.ReadNumber("Enter second number: ");
+
+        T a = (T)Convert.ChangeType(aDouble, typeof(T));
+        T b = (T)Convert.ChangeType(bDouble, typeof(T));
 
         _output.Write("Choose operation (");
         _output.Write(string.Join(", ", _operations.Keys));
@@ -56,13 +52,11 @@ public class CalculatorOperationHandler : ICalculatorOperationHandler
 
         try
         {
-            // Create parameter object
-            var parameters = new OperationParameters(a, b);
+            OperationParameters<T> parameters = new OperationParameters<T>(a, b);
 
-            // Execute operation from dictionary
             if (_operations.TryGetValue(op, out var operation))
             {
-                IOperationResult result = operation(parameters);
+                IOperationResult<T> result = operation(parameters);
                 _output.WriteLine(result.ToDisplayString());
             }
             else
@@ -75,4 +69,10 @@ public class CalculatorOperationHandler : ICalculatorOperationHandler
             _output.WriteLine($"✗ Error: {ex.Message}");
         }
     }
+}
+
+public class CalculatorOperationHandler : CalculatorOperationHandler<double>, ICalculatorOperationHandler
+{
+    public CalculatorOperationHandler(ICalculator<double> calculator, IConsoleInput input, IConsoleOutput output)
+        : base(calculator, input, output) { }
 }

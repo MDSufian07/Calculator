@@ -1,76 +1,38 @@
 namespace CalculatorApp.Console.Models;
 
-/// <summary>
-/// Encapsulates operation result (success, value, or error).
-/// Implements OOP principle: Encapsulation.
-/// </summary>
-public interface IOperationResult
+public interface IOperationResult<T> where T : struct, IComparable, IFormattable, IConvertible
 {
-    /// <summary>
-    /// Gets whether the operation was successful.
-    /// </summary>
     bool IsSuccess { get; }
-
-    /// <summary>
-    /// Gets the result value (if successful).
-    /// </summary>
-    double? Value { get; }
-
-    /// <summary>
-    /// Gets the error message (if failed).
-    /// </summary>
+    T? Value { get; }
     string? ErrorMessage { get; }
-
-    /// <summary>
-    /// Gets a formatted display string.
-    /// </summary>
     string ToDisplayString();
 }
 
-/// <summary>
-/// Concrete implementation of operation result.
-/// Uses factory pattern for construction.
-/// </summary>
-public class OperationResult : IOperationResult
+public class OperationResult<T> : IOperationResult<T> where T : struct, IComparable, IFormattable, IConvertible
 {
-    public bool IsSuccess { get; private set; }
-    public double? Value { get; private set; }
-    public string? ErrorMessage { get; private set; }
+    public bool IsSuccess { get; internal set; }
+    public T? Value { get; internal set; }
+    public string? ErrorMessage { get; internal set; }
 
-    private OperationResult() { }
+    internal OperationResult() { }
 
-    /// <summary>
-    /// Creates a successful operation result.
-    /// </summary>
-    public static IOperationResult Success(double value)
+    public static IOperationResult<T> Success(T value)
     {
-        return new OperationResult
-        {
-            IsSuccess = true,
-            Value = value,
-            ErrorMessage = null
-        };
+        return new OperationResult<T> { IsSuccess = true, Value = value, ErrorMessage = null };
     }
 
-    /// <summary>
-    /// Creates a failed operation result.
-    /// </summary>
-    public static IOperationResult Failure(string errorMessage)
+    public static IOperationResult<T> Failure(string errorMessage)
     {
-        return new OperationResult
-        {
-            IsSuccess = false,
-            Value = null,
-            ErrorMessage = errorMessage
-        };
+        return new OperationResult<T> { IsSuccess = false, Value = null, ErrorMessage = errorMessage };
     }
 
-    public string ToDisplayString()
-    {
-        return IsSuccess
-            ? $"Result: {Value}"
-            : $"Error: {ErrorMessage}";
-    }
-
+    public string ToDisplayString() => IsSuccess ? $"Result: {Value}" : $"Error: {ErrorMessage}";
     public override string ToString() => ToDisplayString();
+}
+
+public interface IOperationResult : IOperationResult<double> { }
+
+public class OperationResult : OperationResult<double>, IOperationResult
+{
+    internal OperationResult() { }
 }
